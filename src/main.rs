@@ -1,4 +1,4 @@
-use std::{fs::File, io::{BufRead, BufReader}};
+use std::{env, fs::File, io::{BufRead, BufReader}};
 
 struct Config {
     pattern: String,
@@ -29,7 +29,7 @@ impl Config {
 
         let pattern = not_flag_args[0].clone();
 
-        if not_flag_args.len() {
+        if not_flag_args.len() < 2 {
             return Err("Error: No input file provided.".to_string());
         }
 
@@ -80,6 +80,13 @@ fn grep_file(file: &str, config: &Config) {
     }
 }
 
-fn main() {
-    println!("Hello, world!");
+fn main() -> Result<(), String>{
+    let args: Vec<String> = env::args().collect();
+    let config = Config::new(&args)?;
+
+    for file in &config.files {
+        grep_file(file, &config);
+    }
+
+    Ok(())
 }
