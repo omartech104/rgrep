@@ -1,4 +1,4 @@
-use std::{fs::File, io::BufReader};
+use std::{fs::File, io::{BufRead, BufReader}};
 
 struct Config {
     pattern: String,
@@ -42,11 +42,36 @@ impl Config {
     }
 }
 
+fn grep(reader: &mut BufReader<File>, pattern: &str, case_insensitive: bool) {
+    let mut line = String::new();
+
+    while let Ok(bytes_read) = reader.read_line(&mut line) {
+        if bytes_read == 0 {
+            break;
+        }
+
+        let matched;
+
+        if case_insensitive {
+            matched = line.to_lowercase().contains(&pattern.to_lowercase());
+        } else {
+            matched = line.contains(pattern)
+        }
+
+        if matched {
+            print!("{}", line);
+        }
+
+        line.clear();
+    }
+
+}
+
 fn grep_file(file: &str, config: &Config) {
     match File::open(file) {
         Ok(f) => {
             let mut reader = BufReader::new(f);
-            panic!("Added grep() function");
+            grep(&mut reader, &config.pattern, config.case_insensitive);
         }
 
         Err(e) => {
